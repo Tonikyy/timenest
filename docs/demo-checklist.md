@@ -9,7 +9,8 @@ The core publish → discover → pay → confirm → cancel → refund journey 
 | Accounts, publishing, editing, discovery, unbooked cancellation | Real Angular/API/SQL browser smoke at desktop and mobile widths | Password recovery and accessibility are not in the browser suite |
 | Reservation, ownership, concurrency, payment and refund recovery | SQL Server integration tests and Angular tests | Simulated provider transport does not prove hosted Stripe behavior |
 | Hosted onboarding, payment, full refund | Recorded real Stripe sandbox runs with fictional data | Not repeated automatically in CI |
-| Hosted decline, failed/successful 3DS, natural expiry, unpaid abandonment and real webhook delivery | [2026-11-28 failure verification](stripe-sandbox-verification.md), including confirmation/refund without browser return | Workers remained enabled; later capability revocation awaits a manual CAPTCHA |
+| Hosted decline, failed/successful 3DS, natural expiry, unpaid abandonment and real webhook delivery | [2026-11-28 failure verification](stripe-sandbox-verification.md), including confirmation/refund without browser return | Workers remained enabled; this does not isolate webhook-only processing |
+| Onboarding early return/resume and later card capability loss/restoration | Real hosted sandbox onboarding, provider state reads and server-side reservation/Checkout refusal | Regulatory verification blocks and payout-only capability loss were not exercised |
 | Booking/cancellation/refund notifications | SQL lease/retry tests, Angular inbox tests and recorded worker/mailbox run | No internet email provider or operator UI |
 | Combined package | Windows/Linux build and HTTP smoke, including database-unavailable readiness | Not deployed to Azure |
 | Expired discovery samples | Repeatable additive seed and SQL preservation test | Unowned sample businesses cannot accept payments |
@@ -39,7 +40,6 @@ Keep run notes with date, revision and pass/fail/untested outcomes, without secr
 
 The [sandbox failure-path run](stripe-sandbox-verification.md) records the tested revision, observed results and repeat procedure. Remaining checks are:
 
-- Complete the new fictional account's resumed onboarding after its manual CAPTCHA, then verify capability revocation after readiness against Stripe. Early return, fresh-link reuse and refusal of an initially incomplete account passed; these do not prove later revocation behavior.
 - Real delayed refund failure and production webhook retry delivery remain beyond the recorded sandbox run. Automated SQL tests cover the application's failure/retry transitions with simulated provider transport.
 - Complete a keyboard/accessibility and unfamiliar-user walkthrough, including email verification/password recovery from the local mailbox. Mobile smoke and component tests are not a full usability audit.
 
