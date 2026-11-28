@@ -136,14 +136,14 @@ Apply the migrations, run the API and Angular, and use a verified customer accou
 
 Customer mutations require the normal antiforgery token. Prices, fee, recipient and redirects never come from customer input. Stripe:ApplicationFeeCents defaults to 500; the advertised price must exceed the fee. Checkout is card-only with adaptive pricing disabled so the EUR snapshot remains authoritative. Start Checkout within four minutes of reservation; sessions expire 35 minutes after reservation. Open slots must start more than 40 minutes away.
 
-For local webhook forwarding, install the official Stripe CLI, select the same sandbox, and run:
+For local webhook forwarding, install the official Stripe CLI.
 
-Alternatively, with Stripe CLI 1.55.15 (the version verified locally), run `./scripts/listen-stripe-sandbox.ps1`. It uses this project's existing `Stripe:SecretKey` from Development user-secrets, requires `sk_test_`, saves the listener signing secret as `Stripe:WebhookSecret`, and redacts secrets from terminal output. Restart the API after the helper reports that the secret is saved and leave the listener running. It forwards platform Checkout and refund events only, to a loopback endpoint. Stop with Ctrl+C; the helper restores the previous process environment. The saved signing secret remains local for the next session. For a portable CLI installation, pass `-StripeExecutable <path-to-stripe.exe>`; use `-ForwardTo http://localhost:<port>/api/payments/stripe/webhook` for a different local API port. No Dashboard webhook endpoint or public tunnel is created.
+With Stripe CLI 1.55.15 (the version verified locally), run `./scripts/listen-stripe-sandbox.ps1`. It uses this project's existing `Stripe:SecretKey` from Development user-secrets, requires `sk_test_`, saves the listener signing secret as `Stripe:WebhookSecret`, and redacts secrets from terminal output. Restart the API after the helper reports that the secret is saved and leave the listener running. It forwards platform Checkout and refund events only, to a loopback endpoint. Stop with Ctrl+C; the helper restores the previous process environment. The saved signing secret remains local for the next session. For a portable CLI installation, pass `-StripeExecutable <path-to-stripe.exe>`; use `-ForwardTo http://localhost:<port>/api/payments/stripe/webhook` for a different local API port. No Dashboard webhook endpoint or public tunnel is created.
 
-For manual configuration instead:
+For manual configuration instead, select the same sandbox and run:
 
 ```powershell
-stripe listen --forward-to http://localhost:5080/api/payments/stripe/webhook --events checkout.session.completed,checkout.session.expired,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed
+stripe listen --forward-to http://localhost:5080/api/payments/stripe/webhook --events-from '@self' --events checkout.session.completed,checkout.session.expired,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,refund.created,refund.updated,refund.failed
 ```
 
 Store the listener's signing secret locally as Stripe:WebhookSecret using a masked prompt and the JSON user-secrets technique above. Do not paste it into chat or commit it. Restart the API after configuration. The webhook validates the original request bytes, signature and timestamp, rejects live/connected-account events, and retrieves the current session and expanded PaymentIntent. Browser query parameters and event names cannot confirm a booking.
@@ -204,3 +204,7 @@ Open `/notifications` from the account, booking or business navigation. Customer
 A new fictional EUR 45 booking was paid through real Stripe-hosted sandbox Checkout. Server reconciliation recorded confirmation messages for its customer and owner; the running Development worker wrote both local mailbox files. The customer opened the actual inbox and marked the confirmation read. The owner then cancelled through the owned API, producing cancellation messages with a queued refund. The real refund worker completed the full sandbox refund, including the EUR 5 platform fee, and produced refund-success messages. Exactly six local artifacts were present: one per recipient and event. No live money moved or real email provider was used.
 
 The customer inbox displayed the three events in reverse order, preserved the read marker and linked to current booking details. Desktop and 390-pixel mobile layouts were inspected; mobile had no horizontal overflow. Automated SQL Server tests cover concurrency, rollback, retry/lease recovery, failures and API ownership; Angular tests cover read failures, session expiry, paging and safe text rendering. Real webhook forwarding and real internet email delivery remain unverified and out of this step's scope.
+
+### Sandbox failure verification follow-up
+
+The later 2026-11-28 run adds real webhook forwarding, hosted decline/3DS and unpaid-abandonment evidence. See [sandbox failure verification](stripe-sandbox-verification.md) for the exact tested revision, results, repeat steps and remaining limits. The dated records above describe their original runs; their limitations are not a claim that later checks never occurred.
