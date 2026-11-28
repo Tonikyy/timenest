@@ -43,6 +43,8 @@ The setup helper creates a random local database password and stores the API con
 
 To demonstrate the compiled frontend and API together, follow [the local package guide](docs/local-demo.md). Its packaging and smoke scripts create no cloud resources.
 
+Use the [demo readiness and rehearsal checklist](docs/demo-checklist.md) for what is covered, how to prepare fictional data, and which local checks remain.
+
 ## Verify
 
 ```powershell
