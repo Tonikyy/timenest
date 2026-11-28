@@ -30,7 +30,7 @@
     <p role="status">Tarkistetaan varausta.</p>
   }
   @if (error()) {
-    <p class="form-error" role="alert">{{ error() }}</p>
+    <p id="booking-error" class="form-error" role="alert" tabindex="-1">{{ error() }}</p>
   }
   @if (signedOut()) {
     <a routerLink="/account/login">Kirjaudu sisään</a>
@@ -45,7 +45,7 @@
         <strong>{{ price(item.priceCents) }}</strong> · Sisältää TimeNestin
         {{ price(item.feeCents) }} palvelumaksun.
       </p>
-      <h3 aria-live="polite">{{ label(item.status) }}</h3>
+      <h3 id="booking-status" aria-live="polite" tabindex="-1">{{ label(item.status) }}</h3>
       @if (item.status === 'Cancelled') {
         <p>
           {{
@@ -72,13 +72,13 @@
               </p>
             }
             @case ('Failed') {
-              <p class="form-error" role="alert">
+              <p id="booking-error" class="form-error" role="alert" tabindex="-1">
                 Maksun palautus epäonnistui. Ota yhteyttä TimeNestin ylläpitoon. Varaus on silti
                 peruttu.
               </p>
             }
             @case ('RecoveryRequired') {
-              <p class="form-error" role="alert">
+              <p id="booking-error" class="form-error" role="alert" tabindex="-1">
                 Maksun palautus vaatii selvityksen. Ota yhteyttä TimeNestin ylläpitoon. Varaus on
                 silti peruttu.
               </p>
@@ -156,7 +156,7 @@
       }
       @if (confirming()) {
         <section class="managed-slot" aria-labelledby="confirm-cancellation">
-          <h3 id="confirm-cancellation">
+          <h3 id="confirm-cancellation" tabindex="-1">
             {{ item.status === 'Pending' ? 'Keskeytetäänkö varaus?' : 'Perutaanko varaus?' }}
           </h3>
           @if (item.status === 'Pending') {
@@ -180,7 +180,7 @@
             <button
               class="secondary-button"
               type="button"
-              (click)="confirming.set(false)"
+              (click)="keepBooking()"
               [disabled]="busy()"
             >
               Pidä varaus
@@ -193,7 +193,13 @@
       } @else if (
         item.canCancel || (!business && item.status === 'Pending' && !item.cancellationRequested)
       ) {
-        <button class="secondary-button" type="button" (click)="askCancel()" [disabled]="busy()">
+        <button
+          id="cancel-booking"
+          class="secondary-button"
+          type="button"
+          (click)="askCancel()"
+          [disabled]="busy()"
+        >
           {{ item.status === 'Pending' ? 'Keskeytä varaus' : 'Peru varaus' }}
         </button>
       }
