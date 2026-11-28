@@ -9,17 +9,16 @@ public static class DemoData
 {
     public static async Task SeedAsync(TimeNestDbContext database, TimeProvider clock)
     {
-        // Seed only an empty database. Never move appointments that someone may have interacted with.
-        if (await database.Businesses.AnyAsync())
+        await using var transaction = await database.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+        var serviceTypes = new[]
         {
-            return;
-        }
-
-        database.ServiceTypes.AddRange(
             new ServiceType { Id = "hair", Name = "Hiukset" },
             new ServiceType { Id = "massage", Name = "Hieronta" },
             new ServiceType { Id = "beauty", Name = "Kauneus" },
-            new ServiceType { Id = "wellbeing", Name = "Hyvinvointi" });
+            new ServiceType { Id = "wellbeing", Name = "Hyvinvointi" }
+        };
+        var existingTypes = await database.ServiceTypes.Select(type => type.Id).ToListAsync();
+        database.ServiceTypes.AddRange(serviceTypes.Where(type => !existingTypes.Contains(type.Id)));
 
         var businesses = new[]
         {
@@ -28,7 +27,17 @@ public static class DemoData
             Business("10000000-0000-0000-0000-000000000003", "Kauneushuone Lumi", "Korkeavuorenkatu 21", "Helsinki", 24.9470, 60.1625),
             Business("10000000-0000-0000-0000-000000000004", "Oma Hetki", "Tapiolan keskustorni", "Espoo", 24.8052, 60.1769)
         };
-        database.Businesses.AddRange(businesses);
+        var eligibleBusinesses = new HashSet<Guid>();
+        foreach (var business in businesses)
+        {
+            var existing = await database.Businesses.SingleOrDefaultAsync(item => item.Id == business.Id);
+            if (existing is null) database.Businesses.Add(business);
+            // Fixed sample IDs only. Never add appointments to a claimed or non-demo business.
+            if (existing is not null && (!existing.IsDemo || existing.OwnerId is not null)) continue;
+            // Even cancelled/held/booked future slots suppress replenishment. Never revive or move them.
+            if (!await database.Vacancies.AnyAsync(slot => slot.BusinessId == business.Id && slot.StartsAt > clock.GetUtcNow()))
+                eligibleBusinesses.Add(business.Id);
+        }
         var zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Helsinki");
         var tomorrow = TimeZoneInfo.ConvertTime(clock.GetUtcNow(), zone).Date.AddDays(1);
         var openings = new[]
@@ -45,6 +54,7 @@ public static class DemoData
 
         foreach (var (business, service, title, description, duration, price, day, hour) in openings)
         {
+            if (!eligibleBusinesses.Contains(businesses[business].Id)) continue;
             var localTime = DateTime.SpecifyKind(tomorrow.AddDays(day).AddHours(hour), DateTimeKind.Unspecified);
             database.Vacancies.Add(new Vacancy
             {
@@ -60,6 +70,7 @@ public static class DemoData
         }
 
         await database.SaveChangesAsync();
+        await transaction.CommitAsync();
     }
 
     private static Business Business(string id, string name, string address, string city, double longitude, double latitude) =>
