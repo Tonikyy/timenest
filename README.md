@@ -47,13 +47,13 @@ To demonstrate the compiled frontend and API together, follow [the local package
 
 ```powershell
 dotnet build --configuration Release
-dotnet test --configuration Release
+dotnet test tests/TimeNest.IntegrationTests --configuration Release
 npm --prefix web run build
 npm --prefix web test
 npm --prefix web run format:check
 ```
 
-Integration tests start their own SQL Server container and do not modify the local demo database. They use a dedicated database with read-committed snapshot isolation enabled. The package smoke test starts its own temporary local process and verifies honest database-unavailable readiness.
+Integration tests start their own SQL Server container and do not modify the local demo database. They use a dedicated database with read-committed snapshot isolation enabled. The package smoke test starts its own temporary local process and verifies honest database-unavailable readiness. See [browser smoke tests](docs/browser-tests.md) for the separate Chromium desktop/mobile suite, which runs the compiled UI against real endpoints and disposable SQL Server.
 
 ## Product and architecture
 
