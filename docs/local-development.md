@@ -42,10 +42,12 @@ Search is read-only. Account endpoints are described below; business publishing 
 ```powershell
 dotnet restore
 dotnet build --configuration Release
-dotnet test --configuration Release
+dotnet test tests/TimeNest.IntegrationTests --configuration Release
 ```
 
 Integration tests start their own disposable SQL Server using Testcontainers and apply the real migrations. Docker and the .NET SDK are required; tests do not use the development database. The first run downloads the SQL Server image.
+
+The [browser smoke suite](browser-tests.md) additionally requires the compiled frontend and Playwright Chromium. Run it separately using that guide; a whole-solution `dotnet test` runs both suites.
 
 ## Migrations
 

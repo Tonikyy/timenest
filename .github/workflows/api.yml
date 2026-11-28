@@ -19,7 +19,7 @@ jobs:
           dotnet-version: '10.0.x'
       - run: dotnet restore
       - run: dotnet build --configuration Release --no-restore
-      - run: dotnet test --configuration Release --no-build --logger trx
+      - run: dotnet test tests/TimeNest.IntegrationTests --configuration Release --no-build --logger trx
       - uses: actions/upload-artifact@v4
         if: always()
         with:
