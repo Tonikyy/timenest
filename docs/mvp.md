@@ -47,7 +47,7 @@ These are demo policies, not finalized terms for a real-money pilot.
 2. **Business publishing:** accounts, business ownership/profile, publish/manage demo slots. Stripe sandbox onboarding is implemented separately; a real hosted round trip with fictional test data reached ready on 2026-11-27.
 3. **Discovery and paid booking:** Stripe sandbox onboarding, location/service/date search, reservation, Checkout, verified payment confirmation, double-booking protection.
 4. **Cancellation and recovery:** cancellation/refunds, abandoned-checkout cleanup, retry-safe webhook processing and customer/business booking views are implemented. Booking, cancellation and refund notifications are implemented through a signed-in inbox and Development-only local mailbox. An operator recovery UI and real email delivery remain planned.
-5. **Local demo verification:** optional combined frontend/API package, automated artifact smoke checks and clear local setup. No public hosting or hosting spend.
+5. **Local demo verification:** combined frontend/API package, automated artifact smoke checks, safe refresh of expired discovery samples, and a desktop/mobile browser smoke for accounts/publishing/discovery. The core paid sandbox journey has recorded manual evidence. Real webhook forwarding, hosted payment failure paths and a broader usability pass remain; see the [demo checklist](demo-checklist.md). No public hosting or hosting spend.
 6. **Azure demo (deferred):** revisit near the pilot with a personal subscription and explicit budget; then Bicep, OIDC deployment, controlled migrations, monitoring and hosted smoke tests.
 7. **Real pilot:** live onboarding, agreed commercial/cancellation policies, operational recovery and real email delivery.
 
@@ -65,8 +65,8 @@ The original GitHub milestones are background context; the sequence above supers
 - #4–5, #9, #17, #19: model, identity and business publishing.
 - #6–7, #18: discovery, reservations and paid booking.
 - Expand #4, #7, #8, #18 and #19 for payment state and recovery.
-- Add dedicated work items for Connect onboarding, Checkout/webhooks, refunds, and reconciliation before implementing those features.
-- #11–15, #20: complete Azure demo.
+- Connect onboarding (#30), Checkout/webhooks, refunds/reconciliation, and transactional booking notifications (#41) are implemented. Remaining provider verification is listed in the demo checklist.
+- #11–15, #20: deferred Azure demo; local packaging/browser checks deliver only the applicable local groundwork.
 - #21–23: deferred saved-search notification pipeline. Use retry-safe publishing and duplicate-safe processing rather than promising exactly-once delivery.
 
 This plan does not imply that the existing GitHub issues have been rewritten or closed.
