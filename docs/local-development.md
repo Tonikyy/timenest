@@ -35,7 +35,7 @@ These unowned sample businesses are for discovery only: they do not have Stripe 
 
 Search parameters: latitude, longitude, radiusKm (1–100), serviceTypeId, from (inclusive), to (exclusive), page (1–10000), pageSize (1–50). Defaults: Helsinki center, 10 km, first page, 12 results. Send ISO timestamps with an explicit offset. Date input displayed in Finland must be converted using Europe/Helsinki rather than the visitor's machine timezone.
 
-Search is read-only. Account endpoints are described below; business publishing is described below; booking and payment endpoints are not implemented. The API never returns fallback demo data if SQL Server is unavailable.
+Search is read-only. Account, business publishing, booking, sandbox payment and cancellation/refund endpoints are described below. The API never returns fallback demo data if SQL Server is unavailable.
 
 ## Build and test
 
@@ -88,7 +88,7 @@ GET /api/business/vacancies lists only the caller's slots (page 1–10000, pageS
 
 Publication fields: title, description, serviceTypeId, date (YYYY-MM-DD), time (HH:mm:ss, whole minutes), durationMinutes (5–480), priceCents (positive integer EUR cents). The server converts Europe/Helsinki calendar input to UTC and rejects past, nonexistent spring-transition, and ambiguous autumn-transition times. Choose an unambiguous time rather than silently choosing a DST offset.
 
-Publishing is limited to demo businesses. All profiles created by this batch are marked demo by the server. Stripe sandbox onboarding is described below; no booking, checkout, charge, refund or real-business publishing is enabled here.
+Publishing is limited to demo businesses; the server marks created profiles as demo. Stripe sandbox onboarding, booking, Checkout and cancellation/refund flows are described below. Real-business publishing and live-money payments remain disabled.
 
 ## Stripe sandbox onboarding
 
