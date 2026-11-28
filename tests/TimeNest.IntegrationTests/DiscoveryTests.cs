@@ -2,10 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using TimeNest.Api.Data;
 using TimeNest.Api.Features.Vacancies;
 
 namespace TimeNest.IntegrationTests;
@@ -112,17 +109,6 @@ public sealed class DiscoveryTests(ApiFixture fixture)
         var response = await client.GetAsync("/api/vacancies");
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
-    }
-
-    [Fact]
-    public async Task Demo_seed_leaves_an_existing_database_unchanged()
-    {
-        await using var scope = fixture.Factory.Services.CreateAsyncScope();
-        var database = scope.ServiceProvider.GetRequiredService<TimeNestDbContext>();
-        var before = await database.Vacancies.Select(slot => slot.StartsAt).ToListAsync();
-        await DemoData.SeedAsync(database, TimeProvider.System);
-        var after = await database.Vacancies.Select(slot => slot.StartsAt).ToListAsync();
-        Assert.Equal(before, after);
     }
 
     private async Task<VacancySearchResponse> Search(string query = "")

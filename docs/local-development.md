@@ -16,13 +16,15 @@ From the repository root:
 dotnet run --project api/TimeNest.Api
 ```
 
-The helper generates a random local SQL password in ignored .env, stores the connection in .NET user-secrets, starts SQL Server on localhost:14333, applies migrations, and seeds an empty database.
+The helper generates a random local SQL password in ignored .env, stores the connection in .NET user-secrets, starts SQL Server on localhost:14333, applies migrations, and adds fictional sample data.
 
 API: http://localhost:5080. Development OpenAPI: http://localhost:5080/openapi/v1.json.
 
 No credentials are committed. The local developer login is not a deployment credential. Keep .env paired with the Docker database volume; changing the password in .env does not change an existing SQL Server login.
 
-Demo appointments start tomorrow in Europe/Helsinki and span four days. Re-running the seed does not move existing appointments. If the sample dates have passed, search will correctly return no future openings. Recreate only a disposable local demo database if fresh sample dates are needed.
+Demo appointments start tomorrow in Europe/Helsinki and span four days. To refresh expired samples, run `dotnet run --project api/TimeNest.Api -- --seed-demo` again. For each fixed, unowned sample business with no future appointments, this appends a fresh batch. Future appointments of any status prevent replenishment. Existing appointments, cancellations, bookings and payment history are never moved, reset or deleted; owned and non-demo businesses are excluded. Missing sample businesses and service categories are added without replacing existing profiles or categories. Run one seed command at a time.
+
+These unowned sample businesses are for discovery only: they do not have Stripe onboarding. To demonstrate payment, sign in with a fictional owner, create a separate business, complete sandbox onboarding and publish a new opening. Refreshing samples does not make them payable or reset an owner's appointments.
 
 ## API endpoints
 
