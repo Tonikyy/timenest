@@ -138,6 +138,10 @@ Customer mutations require the normal antiforgery token. Prices, fee, recipient 
 
 For local webhook forwarding, install the official Stripe CLI, select the same sandbox, and run:
 
+Alternatively, with Stripe CLI 1.55.15 (the version verified locally), run `./scripts/listen-stripe-sandbox.ps1`. It uses this project's existing `Stripe:SecretKey` from Development user-secrets, requires `sk_test_`, saves the listener signing secret as `Stripe:WebhookSecret`, and redacts secrets from terminal output. Restart the API after the helper reports that the secret is saved and leave the listener running. It forwards platform Checkout and refund events only, to a loopback endpoint. Stop with Ctrl+C; the helper restores the previous process environment. The saved signing secret remains local for the next session. For a portable CLI installation, pass `-StripeExecutable <path-to-stripe.exe>`; use `-ForwardTo http://localhost:<port>/api/payments/stripe/webhook` for a different local API port. No Dashboard webhook endpoint or public tunnel is created.
+
+For manual configuration instead:
+
 ```powershell
 stripe listen --forward-to http://localhost:5080/api/payments/stripe/webhook --events checkout.session.completed,checkout.session.expired,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed
 ```
