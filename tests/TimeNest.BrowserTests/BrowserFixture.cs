@@ -42,7 +42,7 @@ public sealed class BrowserFixture : IAsyncLifetime
             connectionString.InitialCatalog = "TimeNestBrowser";
             factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
             {
-                builder.UseEnvironment("Testing").UseWebRoot(webRoot);
+                builder.UseEnvironment("Testing").UseWebRoot(webRoot).UseUrls("http://127.0.0.1:0");
                 builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
                 {
                     ["ConnectionStrings:TimeNest"] = connectionString.ConnectionString,

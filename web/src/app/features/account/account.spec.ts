@@ -37,6 +37,21 @@ describe('Account registration', () => {
     await fixture.whenStable();
     http.expectNone('/api/account/csrf');
     expect(fixture.nativeElement.textContent).toContain('Anna kelvollinen sähköpostiosoite.');
+    const email: HTMLInputElement = fixture.nativeElement.querySelector('#email');
+    expect(email.getAttribute('aria-invalid')).toBe('true');
+    expect(email.getAttribute('aria-describedby')).toBe('email-error');
+    expect(document.activeElement).toBe(email);
+    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain(
+      'Tarkista alla merkityt tiedot.',
+    );
+
+    fixture.componentInstance.form.controls.email.setValue('demo@example.test');
+    fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(fixture.nativeElement.querySelector('#password'));
+    expect(fixture.nativeElement.querySelector('#password').getAttribute('aria-describedby')).toBe(
+      'password-hint password-error',
+    );
   });
 
   it('submits the form and shows generic email instructions without signing in', async () => {
