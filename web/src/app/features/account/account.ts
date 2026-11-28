@@ -1,4 +1,12 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -9,12 +17,15 @@ import { AccountAction, Session } from '../../core/session';
   selector: 'app-account',
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './account.html',
+  styles: '.account-identity { overflow-wrap: anywhere; }',
 })
 export class AccountPage {
   readonly session = inject(Session);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
   readonly mode: AccountAction | 'home' = this.route.snapshot.data['mode'];
   readonly busy = signal(false);
   readonly error = signal('');
@@ -70,15 +81,25 @@ export class AccountPage {
 
   submit() {
     if (this.busy()) return;
+    this.error.set('');
+    this.message.set('');
     this.form.markAllAsTouched();
-    if (this.form.invalid || this.mode === 'home') return;
+    if (this.form.invalid) {
+      this.error.set('Tarkista alla merkityt tiedot.');
+      // Wait until the field descriptions and invalid states are rendered before moving focus.
+      afterNextRender(
+        () =>
+          this.element.nativeElement.querySelector<HTMLInputElement>('input.ng-invalid')?.focus(),
+        { injector: this.injector },
+      );
+      return;
+    }
+    if (this.mode === 'home') return;
     if (['confirm-email', 'reset-password'].includes(this.mode) && !this.code) {
       this.error.set('Linkki puuttuu tai on virheellinen. Pyydä uusi linkki.');
       return;
     }
     this.busy.set(true);
-    this.error.set('');
-    this.message.set('');
     this.session
       .submit(this.mode, { ...this.form.getRawValue(), code: this.code, userId: this.userId })
       .pipe(

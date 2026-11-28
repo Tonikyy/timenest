@@ -19,7 +19,7 @@
   @if (mode === 'home') {
     @if (!busy() && !error()) {
       @if (session.user(); as user) {
-        <p>Olet kirjautunut: {{ user.email }}</p>
+        <p class="account-identity">Olet kirjautunut: {{ user.email }}</p>
         <p><a routerLink="/business">Oma yritys</a></p>
         <p><a routerLink="/bookings">Omat varaukset</a></p>
         <button class="secondary-button" type="button" (click)="logout()" [disabled]="busy()">
@@ -39,9 +39,14 @@
           autocomplete="email"
           formControlName="email"
           maxlength="254"
+          required
+          [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid"
+          [attr.aria-describedby]="
+            form.controls.email.touched && form.controls.email.invalid ? 'email-error' : null
+          "
         />
         @if (form.controls.email.touched && form.controls.email.invalid) {
-          <p class="form-error">Anna kelvollinen sähköpostiosoite.</p>
+          <p id="email-error" class="form-error">Anna kelvollinen sähköpostiosoite.</p>
         }
       }
       @if (needsPassword) {
@@ -53,11 +58,19 @@
           formControlName="password"
           minlength="12"
           maxlength="128"
-          aria-describedby="password-hint"
+          required
+          [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid"
+          [attr.aria-describedby]="
+            form.controls.password.touched && form.controls.password.invalid
+              ? 'password-hint password-error'
+              : 'password-hint'
+          "
         />
         <p id="password-hint">Vähintään 12 merkkiä. Voit käyttää pitkää salasanalauseketta.</p>
         @if (form.controls.password.touched && form.controls.password.invalid) {
-          <p class="form-error">Salasanan pituuden tulee olla 12–128 merkkiä.</p>
+          <p id="password-error" class="form-error">
+            Salasanan pituuden tulee olla 12–128 merkkiä.
+          </p>
         }
       }
       @if (mode === 'confirm-email') {
