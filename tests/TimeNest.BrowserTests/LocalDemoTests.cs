@@ -81,8 +81,12 @@ public sealed class LocalDemoTests(BrowserFixture fixture) : IClassFixture<Brows
         await managed.GetByRole(AriaRole.Button, new() { Name = "Vahvista peruminen", Exact = true }).ClickAsync();
         await Expect(managed.GetByRole(AriaRole.Button, new() { Name = "Peru aika", Exact = true })).ToHaveCountAsync(0);
         await Expect(managed).ToContainTextAsync("Peruttu");
-        await customer.GotoAsync("/");
+        var searchResponse = await customer.RunAndWaitForResponseAsync(
+            () => customer.GotoAsync("/"),
+            response => new Uri(response.Url).AbsolutePath == "/api/vacancies");
+        Assert.Equal(200, searchResponse.Status);
         await Expect(customer.GetByRole(AriaRole.Button, new() { Name = "Etsi aikoja", Exact = true })).ToBeEnabledAsync();
+        await Expect(customer.GetByRole(AriaRole.Alert)).ToHaveCountAsync(0);
         await Expect(customer.GetByRole(AriaRole.Article).Filter(new() { HasText = title })).ToHaveCountAsync(0);
         await page.GotoAsync("/account");
         await page.GetByRole(AriaRole.Button, new() { Name = "Kirjaudu ulos", Exact = true }).ClickAsync();
