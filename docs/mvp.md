@@ -4,7 +4,9 @@
 
 - Build a working demo first, then a real pilot.
 - ASP.NET Core, Angular, and Azure.
-- SQL Server locally; Azure SQL when deployed.
+- SQL Server locally; Azure SQL only when personal cloud deployment is explicitly resumed near the pilot.
+- Personal project only: no employer accounts, infrastructure, storage or billing. Current cloud-hosting budget is zero; keep the demo local.
+- Initial hosted testers, when deployment resumes, use pre-created demo accounts and in-app notifications; real email is deferred. Local registration continues using its private mailbox.
 - Collect customer payment and a platform fee through TimeNest from the first MVP.
 - Preserve the original TimeNest logo and visual brand.
 - Separate pull requests for separate concerns; dependent work may be stacked.
@@ -45,14 +47,15 @@ These are demo policies, not finalized terms for a real-money pilot.
 2. **Business publishing:** accounts, business ownership/profile, publish/manage demo slots. Stripe sandbox onboarding is implemented separately; a real hosted round trip with fictional test data reached ready on 2026-11-27.
 3. **Discovery and paid booking:** Stripe sandbox onboarding, location/service/date search, reservation, Checkout, verified payment confirmation, double-booking protection.
 4. **Cancellation and recovery:** cancellation/refunds, abandoned-checkout cleanup, retry-safe webhook processing and customer/business booking views are implemented. Booking, cancellation and refund notifications are implemented through a signed-in inbox and Development-only local mailbox. An operator recovery UI and real email delivery remain planned.
-5. **Azure demo:** Bicep, OIDC deployment, controlled migrations, monitoring, costs, end-to-end smoke tests.
-6. **Real pilot:** live onboarding, agreed commercial/cancellation policies, operational recovery and real email delivery.
+5. **Local demo verification:** optional combined frontend/API package, automated artifact smoke checks and clear local setup. No public hosting or hosting spend.
+6. **Azure demo (deferred):** revisit near the pilot with a personal subscription and explicit budget; then Bicep, OIDC deployment, controlled migrations, monitoring and hosted smoke tests.
+7. **Real pilot:** live onboarding, agreed commercial/cancellation policies, operational recovery and real email delivery.
 
 The demo is complete when publish → discover → pay → confirm → cancel → refund works and concurrent customers cannot purchase the same slot.
 
 ## Deferred
 
-Saved-search alerts, calendar integrations, staff scheduling, multiple locations, reviews, native apps, and additional currencies.
+Azure provisioning/deployment, real email, saved-search alerts, calendar integrations, staff scheduling, multiple locations, reviews, native apps, and additional currencies.
 
 ## Existing backlog reconciliation
 
@@ -67,3 +70,5 @@ The original GitHub milestones are background context; the sequence above supers
 - #21–23: deferred saved-search notification pipeline. Use retry-safe publishing and duplicate-safe processing rather than promising exactly-once delivery.
 
 This plan does not imply that the existing GitHub issues have been rewritten or closed.
+
+See [ADR 007](decisions/007-local-personal-demo.md) for the personal/local-only deployment decision.

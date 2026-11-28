@@ -2,7 +2,7 @@
 
 ## Product and scope
 
-Read docs/mvp.md and docs/architecture.md before changing behavior. Preserve the original logo and brand described in docs/brand.md. The first release is a demo with sandbox payments; live payments and Azure provisioning require an explicit deployment task.
+Read docs/mvp.md and docs/architecture.md before changing behavior. Preserve the original logo and brand described in docs/brand.md. The first release is a local demo with sandbox payments and a zero cloud-hosting budget. Azure is deferred until closer to the pilot; live payments and Azure provisioning require a new explicit task. This is a personal project: never use employer tenants, subscriptions, identities, secrets, infrastructure or billing. The checkout belongs in personal storage outside employer OneDrive. See docs/decisions/007-local-personal-demo.md.
 
 ## Code
 

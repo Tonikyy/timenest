@@ -2,20 +2,22 @@
 
 TimeNest helps appointment-based businesses fill cancellations and helps customers find and pay for nearby openings.
 
-This repository restarts the [original web prototype](https://github.com/Tonikyy/tnest-website) with **ASP.NET Core, Angular, and Azure**, preserving its original logo, purple palette, and typography.
+This repository restarts the [original web prototype](https://github.com/Tonikyy/tnest-website) with **ASP.NET Core, Angular, and SQL Server**, preserving its original logo, purple palette, and typography. Azure remains the intended future hosting platform.
+
+**Personal project, local demo only.** Cloud hosting is deferred until the pilot is closer, with a current hosting budget of zero. Do not connect this project to employer accounts, infrastructure or billing. Keep its checkout in personal storage outside work OneDrive. See [the deployment decision](docs/decisions/007-local-personal-demo.md).
 
 ## Current implementation
 
-The first runnable slice includes:
+- Verified accounts, cookie login/logout and password recovery using a private local email mailbox.
+- Owner-managed fictional business profiles and openings.
+- Nearby service/date search, reservations and database-enforced protection against double booking.
+- Stripe Connect sandbox onboarding and hosted card Checkout, with server-verified payment and recovery.
+- Customer/business cancellation, snapshotted policies, full business-cancellation refunds and refund recovery.
+- Finnish customer/business booking views and a notification inbox, plus durable local email delivery.
+- SQL Server migrations, concurrency/failure integration tests, Angular tests and CI.
+- Optional combined local package that serves Angular and the API from one process.
 
-- ASP.NET Core API with EF Core migrations and SQL Server.
-- Database-side nearby search with service/date/radius filters and pagination.
-- Responsive Angular discovery page and appointment details in Finnish.
-- Explicitly fictional, opt-in demo data and owner-managed demo openings.
-- Health checks, SQL Server integration tests, frontend tests, and GitHub Actions.
-- Accounts with email verification, cookie login/logout and password recovery (local development email).
-
-Verified accounts can manage their demo business profile and publish, edit and cancel fictional openings. Owners can start/resume Stripe sandbox onboarding and check its status at /business/payments after local Stripe configuration. Bookings, payments, refunds and Azure deployment remain next. Bookings and payments are not enabled.
+Only fictional businesses and sandbox payments are supported. Real email delivery, an operator recovery UI, Azure deployment and live payments remain future work. No public cloud demo is running.
 
 ## Run locally
 
@@ -35,9 +37,11 @@ npm --prefix web ci
 npm --prefix web start
 ```
 
-Open [TimeNest locally](http://localhost:4200). The API runs at http://localhost:5080. [Full setup and API reference](docs/local-development.md).
+Open [TimeNest locally](http://localhost:4200). The API runs at http://localhost:5080. [Full setup, sandbox configuration and API reference](docs/local-development.md).
 
-The setup helper creates a random local database password and stores the API connection in .NET user-secrets. No production credentials are needed.
+The setup helper creates a random local database password and stores the API connection in .NET user-secrets. Sandbox Stripe credentials are configured separately; no live credentials are used.
+
+To demonstrate the compiled frontend and API together, follow [the local package guide](docs/local-demo.md). Its packaging and smoke scripts create no cloud resources.
 
 ## Verify
 
@@ -49,13 +53,21 @@ npm --prefix web test
 npm --prefix web run format:check
 ```
 
-Integration tests start their own SQL Server container and do not modify the local demo database.
+Integration tests start their own SQL Server container and do not modify the local demo database. They use a dedicated database with read-committed snapshot isolation enabled. The package smoke test starts its own temporary local process and verifies honest database-unavailable readiness.
 
 ## Product and architecture
 
 Build a working demo with sandbox payments first, then a real pilot. Customer payments and the platform fee are part of the MVP.
 
-One backend application with feature folders, one Angular application, and one SQL database. Proposed deployment: serve the Angular build and API from the same Azure App Service, backed by Azure SQL. Identity uses ASP.NET Core Identity and same-origin cookies. Stripe sandbox account onboarding uses the official SDK and hosted forms; Checkout and payment recovery remain separate steps.
+```mermaid
+flowchart LR
+    Browser[Browser / Angular] --> App[Local ASP.NET Core app]
+    App --> SQL[(Local SQL Server)]
+    App --> Stripe[Stripe sandbox]
+    App --> Mail[Private local mailbox]
+```
+
+One backend application with feature folders, one Angular application, and one SQL database. The development frontend uses a local proxy; the optional compiled package serves both from one origin. Identity uses ASP.NET Core Identity and cookies. SQL retains booking/payment/refund/notification history; workers reconcile provider state and recover delivery attempts.
 
 - [MVP scope and milestones](docs/mvp.md)
 - [Architecture](docs/architecture.md)
@@ -63,4 +75,4 @@ One backend application with feature folders, one Angular application, and one S
 - [Original brand reference](docs/brand.md)
 - [Frontend development](web/README.md)
 
-Separate concerns are delivered in separate PRs; dependent PRs are stacked. Nothing provisions Azure resources or enables live payments automatically.
+Separate concerns are delivered in separate PRs; dependent PRs are stacked. Nothing provisions Azure resources, deploys publicly or enables live payments automatically.
