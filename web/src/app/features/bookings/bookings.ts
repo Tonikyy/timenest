@@ -1,5 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EMPTY, finalize, switchMap } from 'rxjs';
@@ -15,6 +23,8 @@ export class BookingsPage {
   private readonly api = inject(BookingsApi);
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
   readonly business = this.route.snapshot.data?.['business'] === true;
   readonly bookingPath = this.business ? '/business/bookings' : '/bookings';
   readonly confirming = signal(false);
@@ -109,8 +119,16 @@ export class BookingsPage {
       item &&
       (item.canCancel ||
         (!this.business && item.status === 'Pending' && !item.cancellationRequested))
-    )
+    ) {
       this.confirming.set(true);
+      this.focusAfterRender('#confirm-cancellation');
+    }
+  }
+
+  keepBooking() {
+    if (this.busy()) return;
+    this.confirming.set(false);
+    this.focusAfterRender('#cancel-booking');
   }
 
   cancel() {
@@ -130,9 +148,22 @@ export class BookingsPage {
         next: (booking) => {
           this.booking.set(booking);
           this.confirming.set(false);
+          this.focusAfterRender('#booking-status');
         },
-        error: (error: HttpErrorResponse) => this.failed(error),
+        error: (error: HttpErrorResponse) => {
+          this.failed(error);
+          this.focusAfterRender('#booking-error');
+        },
       });
+  }
+
+  private focusAfterRender(selector: string) {
+    afterNextRender(
+      () => this.element.nativeElement.querySelector<HTMLElement>(selector)?.focus(),
+      {
+        injector: this.injector,
+      },
+    );
   }
 
   private failed(error: HttpErrorResponse) {

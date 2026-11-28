@@ -228,6 +228,53 @@ describe('Customer payments', () => {
     expect(fixture.nativeElement.textContent).toContain('Asiakas perui varauksen.');
     expect(fixture.nativeElement.textContent).not.toContain('Maksun palautus on vahvistettu');
   });
+
+  it('keeps focus through cancellation confirmation, failure and retry', async () => {
+    setup();
+    http.expectOne('/api/bookings/' + pending.id).flush(pending);
+    await fixture.whenStable();
+    const click = (selector: string) => fixture.nativeElement.querySelector(selector).click();
+    const focused = (selector: string) =>
+      expect(document.activeElement).toBe(fixture.nativeElement.querySelector(selector));
+    click('#cancel-booking');
+    await fixture.whenStable();
+    focused('#confirm-cancellation');
+    expect(fixture.nativeElement.querySelector('#confirm-cancellation').textContent).toContain(
+      'Keskeytetäänkö varaus?',
+    );
+    const buttons = () =>
+      Array.from(fixture.nativeElement.querySelectorAll('button')) as HTMLButtonElement[];
+    buttons()
+      .find((button) => button.textContent?.includes('Pidä varaus'))!
+      .click();
+    await fixture.whenStable();
+    focused('#cancel-booking');
+    click('#cancel-booking');
+    await fixture.whenStable();
+    buttons()
+      .find((button) => button.textContent?.includes('Vahvista peruutus'))!
+      .click();
+    http.expectOne('/api/account/csrf').flush(null);
+    http
+      .expectOne('/api/bookings/' + pending.id + '/abandon')
+      .flush({}, { status: 503, statusText: 'Unavailable' });
+    await fixture.whenStable();
+    focused('#booking-error');
+    expect(fixture.componentInstance.booking()?.status).toBe('Pending');
+    expect(fixture.componentInstance.confirming()).toBe(true);
+    buttons()
+      .find((button) => button.textContent?.includes('Vahvista peruutus'))!
+      .click();
+    http.expectOne('/api/account/csrf').flush(null);
+    http
+      .expectOne('/api/bookings/' + pending.id + '/abandon')
+      .flush({ ...pending, status: 'Cancelled' });
+    await fixture.whenStable();
+    focused('#booking-status');
+    expect(fixture.nativeElement.querySelector('#booking-status').textContent).toContain('Peruttu');
+    expect(fixture.nativeElement.querySelector('#confirm-cancellation')).toBeNull();
+  });
+
   it('displays the legacy refund policy before payment', async () => {
     setup();
     http

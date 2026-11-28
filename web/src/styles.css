@@ -67,7 +67,7 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
-h1[tabindex]:focus-visible {
+[tabindex='-1']:focus-visible {
   outline: 3px solid var(--brand-ink);
   outline-offset: 4px;
 }
