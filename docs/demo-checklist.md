@@ -9,6 +9,7 @@ The core publish → discover → pay → confirm → cancel → refund journey 
 | Accounts, publishing, editing, discovery, unbooked cancellation | Real Angular/API/SQL browser smoke at desktop and mobile widths | Password recovery and accessibility are not in the browser suite |
 | Reservation, ownership, concurrency, payment and refund recovery | SQL Server integration tests and Angular tests | Simulated provider transport does not prove hosted Stripe behavior |
 | Hosted onboarding, payment, full refund | Recorded real Stripe sandbox runs with fictional data | Not repeated automatically in CI |
+| Hosted decline, failed/successful 3DS, natural expiry, unpaid abandonment and real webhook delivery | [2026-11-28 failure verification](stripe-sandbox-verification.md), including confirmation/refund without browser return | Workers remained enabled; later capability revocation awaits a manual CAPTCHA |
 | Booking/cancellation/refund notifications | SQL lease/retry tests, Angular inbox tests and recorded worker/mailbox run | No internet email provider or operator UI |
 | Combined package | Windows/Linux build and HTTP smoke, including database-unavailable readiness | Not deployed to Azure |
 | Expired discovery samples | Repeatable additive seed and SQL preservation test | Unowned sample businesses cannot accept payments |
@@ -36,11 +37,10 @@ Keep run notes with date, revision and pass/fail/untested outcomes, without secr
 
 ## Remaining local verification
 
-The next focused step is a sandbox failure-path verification pass:
+The [sandbox failure-path run](stripe-sandbox-verification.md) records the tested revision, observed results and repeat procedure. Remaining checks are:
 
-- Configure real Stripe CLI webhook forwarding to the local endpoint, with the signing secret stored locally; verify confirmation/refund reconciliation without relying on the browser return. Existing signed-event tests use simulated transport.
-- Exercise hosted declines, 3DS authentication and actual timed Checkout expiry. Verify failed/uncertain payment does not become a confirmed booking or release an unsafe hold.
-- Repeat onboarding early-return/resume and revoked-capability behavior against the sandbox. Current HTTP tests cover these paths, but previous recorded hosted checks do not.
+- Complete the new fictional account's resumed onboarding after its manual CAPTCHA, then verify capability revocation after readiness against Stripe. Early return, fresh-link reuse and refusal of an initially incomplete account passed; these do not prove later revocation behavior.
+- Real delayed refund failure and production webhook retry delivery remain beyond the recorded sandbox run. Automated SQL tests cover the application's failure/retry transitions with simulated provider transport.
 - Complete a keyboard/accessibility and unfamiliar-user walkthrough, including email verification/password recovery from the local mailbox. Mobile smoke and component tests are not a full usability audit.
 
 These checks may reveal fixes; keep them in separate PRs with the observed failure and evidence. An operator recovery UI is still absent. Existing manual recovery procedures remain in [local development](local-development.md); operational tooling is required before a real pilot, not a reason to add cloud services to this local demo.
