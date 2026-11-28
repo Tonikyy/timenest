@@ -1,3 +1,4 @@
+using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -25,11 +26,21 @@ public sealed class ApiFixture : IAsyncLifetime
     public async Task InitializeAsync()
     {
         await database.StartAsync();
+        var connectionString = new SqlConnectionStringBuilder(database.GetConnectionString());
+        await using (var connection = new SqlConnection(connectionString.ConnectionString))
+        {
+            await connection.OpenAsync();
+            await using var command = connection.CreateCommand();
+            command.CommandText = "CREATE DATABASE TimeNestTests; ALTER DATABASE TimeNestTests SET READ_COMMITTED_SNAPSHOT ON;";
+            await command.ExecuteNonQueryAsync();
+        }
+        // Azure SQL enables RCSI by default. Exercise row locks and outbox claims with the same setting.
+        connectionString.InitialCatalog = "TimeNestTests";
         Factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment("Testing");
             builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(
-                new Dictionary<string, string?> { ["ConnectionStrings:TimeNest"] = database.GetConnectionString(), ["Stripe:SecretKey"] = "sk_test_local_stub_only", ["Stripe:WebhookSecret"] = "whsec_local_stub_only" }));
+                new Dictionary<string, string?> { ["ConnectionStrings:TimeNest"] = connectionString.ConnectionString, ["Stripe:SecretKey"] = "sk_test_local_stub_only", ["Stripe:WebhookSecret"] = "whsec_local_stub_only" }));
             builder.ConfigureServices(services =>
             {
                 services.AddHttpClient("stripe").ConfigurePrimaryHttpMessageHandler(() => Stripe);
