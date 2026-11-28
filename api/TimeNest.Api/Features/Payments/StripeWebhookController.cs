@@ -13,10 +13,12 @@ public sealed class StripeWebhookController(CheckoutService checkout, RefundServ
     public async Task<IActionResult> Receive(CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(options.Value.WebhookSecret)) return StatusCode(503);
+        var signature = Request.Headers["Stripe-Signature"].ToString();
+        if (string.IsNullOrWhiteSpace(signature)) return BadRequest();
         using var reader = new StreamReader(Request.Body);
         var body = await reader.ReadToEndAsync(ct);
         Event stripeEvent;
-        try { stripeEvent = EventUtility.ConstructEvent(body, Request.Headers["Stripe-Signature"],
+        try { stripeEvent = EventUtility.ConstructEvent(body, signature,
             options.Value.WebhookSecret, throwOnApiVersionMismatch: false); }
         catch (StripeException) { return BadRequest(); }
         catch (ArgumentException) { return BadRequest(); }

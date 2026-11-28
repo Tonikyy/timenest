@@ -60,6 +60,23 @@ public sealed class CheckoutTests(ApiFixture fixture)
         return await fixture.Client.SendAsync(request);
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData("not-a-signature")]
+    [InlineData("t=not-a-number,v1=bad")]
+    public async Task Missing_or_malformed_webhook_signature_is_rejected_without_provider_calls(string? signature)
+    {
+        var calls = fixture.Stripe.Requests.Count;
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/payments/stripe/webhook")
+        { Content = new StringContent("{}", Encoding.UTF8, "application/json") };
+        if (signature is not null) request.Headers.TryAddWithoutValidation("Stripe-Signature", signature);
+        using var response = await fixture.Client.SendAsync(request);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(calls, fixture.Stripe.Requests.Count);
+    }
+
     [Fact]
     public async Task Checkout_uses_snapshots_and_duplicate_requests_create_one_session()
     {
