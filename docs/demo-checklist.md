@@ -6,7 +6,8 @@ The core publish → discover → pay → confirm → cancel → refund journey 
 
 | Area | Evidence | Remaining limit |
 | --- | --- | --- |
-| Accounts, publishing, editing, discovery, unbooked cancellation | Real Angular/API/SQL browser smoke at desktop and mobile widths | Password recovery and accessibility are not in the browser suite |
+| Accounts, verification/password recovery, publishing, editing, discovery, unbooked cancellation | Real Angular/API/SQL browser journeys at desktop and mobile widths | Chromium only; hosted payment remains a separate check |
+| Keyboard navigation, form errors, narrow layouts, cancellation focus | Browser/component regressions and [recorded local walkthrough](usability-walkthrough.md) | Screen-reader, zoom/forced-color and unfamiliar-participant checks remain |
 | Reservation, ownership, concurrency, payment and refund recovery | SQL Server integration tests and Angular tests | Simulated provider transport does not prove hosted Stripe behavior |
 | Hosted onboarding, payment, full refund | Recorded real Stripe sandbox runs with fictional data | Not repeated automatically in CI |
 | Hosted decline, failed/successful 3DS, natural expiry, unpaid abandonment and real webhook delivery | [2026-11-28 failure verification](stripe-sandbox-verification.md), including confirmation/refund without browser return | Workers remained enabled; this does not isolate webhook-only processing |
@@ -41,7 +42,7 @@ Keep run notes with date, revision and pass/fail/untested outcomes, without secr
 The [sandbox failure-path run](stripe-sandbox-verification.md) records the tested revision, observed results and repeat procedure. Remaining checks are:
 
 - Real delayed refund failure and production webhook retry delivery remain beyond the recorded sandbox run. Automated SQL tests cover the application's failure/retry transitions with simulated provider transport.
-- Complete a keyboard/accessibility and unfamiliar-user walkthrough, including email verification/password recovery from the local mailbox. Mobile smoke and component tests are not a full usability audit.
+- The [agent-operated keyboard/accessibility walkthrough](usability-walkthrough.md), including local-mailbox verification and password recovery, is recorded. Still run an unfamiliar-person session and real screen-reader/zoom checks; automated scans and viewport checks are not a full usability audit.
 
 These checks may reveal fixes; keep them in separate PRs with the observed failure and evidence. An operator recovery UI is still absent. Existing manual recovery procedures remain in [local development](local-development.md); operational tooling is required before a real pilot, not a reason to add cloud services to this local demo.
 
