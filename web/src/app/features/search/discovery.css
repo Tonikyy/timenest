@@ -240,7 +240,7 @@ h2 {
 .art-label {
   font-family: 'Playfair Display', serif;
   font-size: 1.5rem;
-  opacity: 0.9;
+  color: var(--text);
 }
 [data-category='massage'] .card-art {
   background: #edf3ef;
