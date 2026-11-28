@@ -1,6 +1,6 @@
 # Architecture
 
-One repository, one ASP.NET Core application, one Angular application, one SQL database.
+One repository, one ASP.NET Core application, one Angular application, one SQL database. Run locally for now; cloud hosting is deferred with a zero hosting budget. All future hosting must be exclusively personal, never connected to employer accounts or resources. See [ADR 007](decisions/007-local-personal-demo.md).
 
 ```text
 api/TimeNest.Api/
@@ -23,7 +23,7 @@ Only create folders that contain implemented functionality. The tree describes i
 
 Controllers handle HTTP and validation. EF Core owns persistence. Extract business operations into feature services when they become nontrivial. Do not introduce repositories wrapping every DbSet, mediator pipelines, or separate deployable services without a concrete need.
 
-Angular talks to relative /api URLs. A development proxy reaches the API locally; the planned Azure host serves the compiled frontend and API on the same origin. ASP.NET Core Identity, browser cookies and antiforgery are the accepted identity model; see decisions/002-accounts.md.
+Angular talks to relative /api URLs. A development proxy reaches the API locally; the optional local package serves the compiled frontend and API on the same origin. A future personal Azure App Service would use that same shape, but no deployment resources or identities are configured now. ASP.NET Core Identity, browser cookies and antiforgery are the accepted identity model; see decisions/002-accounts.md.
 
 SQL Server is the source of truth for bookings and financial state. Stripe is the payment processor. Webhook processing and reconciliation must tolerate retries, out-of-order events, restarts, and partial failure between SQL and Stripe.
 
