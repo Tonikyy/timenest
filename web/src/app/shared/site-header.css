@@ -1,6 +1,11 @@
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
 header {
-  position: relative;
-  z-index: 1;
   background: var(--surface);
   border-top: 3px solid var(--brand-ink);
   border-bottom: 1px solid var(--border);
@@ -65,8 +70,8 @@ nav a.current {
   background: #5e2885;
 }
 .business-nav {
-  background: #341d46;
-  color: white;
+  background: #f1e7f8;
+  color: #492959;
 }
 .business-links {
   padding-block: 0.3rem;
@@ -76,10 +81,9 @@ nav a.current {
 }
 .business-links a:hover,
 .business-links a.current {
-  background: #583769;
+  background: #e0cbed;
 }
 .business-links a:focus-visible {
-  outline-color: white;
   outline-offset: -3px;
 }
 .menu-toggle {
@@ -89,6 +93,10 @@ nav a.current {
   background: var(--surface);
 }
 @media (max-width: 58rem) {
+  header.expanded {
+    max-height: 100dvh;
+    overflow-y: auto;
+  }
   .top-row,
   .business-links {
     width: calc(100% - 2rem);

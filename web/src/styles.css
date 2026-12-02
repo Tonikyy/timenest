@@ -15,6 +15,7 @@
   --canvas: #f9f9f9;
   --border: #e5e5e5;
   --error: #a62437;
+  scroll-padding-top: var(--site-header-height, 0px);
   color-scheme: light;
   font-family: 'Poppins', sans-serif;
   color: var(--text);
