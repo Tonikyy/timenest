@@ -43,6 +43,8 @@ public sealed class LocalDemoTests(BrowserFixture fixture) : IClassFixture<Brows
         await page.GetByLabel("Pituusaste").FillAsync("24.9384");
         await page.GetByRole(AriaRole.Button, new() { Name = "Tallenna profiili" }).ClickAsync();
         await Expect(page.GetByRole(AriaRole.Status)).ToHaveTextAsync("Yritysprofiili on tallennettu.");
+        var menu = page.GetByRole(AriaRole.Button, new() { Name = "Valikko", Exact = true });
+        if (await menu.IsVisibleAsync()) await menu.ClickAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Omat ajat", Exact = true }).ClickAsync();
         var title = $"Selainkoe {width}";
         await page.GetByLabel("Palvelun nimi").FillAsync(title);

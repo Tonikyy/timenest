@@ -20,6 +20,18 @@ public sealed class NavigationTests(BrowserFixture fixture) : IClassFixture<Brow
         await page.GotoAsync("/account");
         await Expect(page).ToHaveTitleAsync("Oma tili | TimeNest");
         await Expect(page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToBeFocusedAsync();
+        var header = page.GetByRole(AriaRole.Banner);
+        await Expect(header.Locator("img")).ToHaveAttributeAsync("src", "images/logo.svg");
+        var menu = header.GetByRole(AriaRole.Button, new() { Name = "Valikko" });
+        if (await menu.IsVisibleAsync())
+        {
+            await menu.PressAsync("Enter");
+            await Expect(menu).ToHaveAttributeAsync("aria-expanded", "true");
+            await header.GetByRole(AriaRole.Link, new() { Name = "Oma tili" }).PressAsync("Escape");
+            await Expect(menu).ToBeFocusedAsync();
+            await Expect(menu).ToHaveAttributeAsync("aria-expanded", "false");
+            await page.GetByRole(AriaRole.Heading, new() { Level = 1 }).FocusAsync();
+        }
         var skip = page.GetByRole(AriaRole.Link, new() { Name = "Siirry sisältöön", Exact = true });
         for (var i = 0; i < 8 && !await skip.EvaluateAsync<bool>("el => el === document.activeElement"); i++)
             await page.Keyboard.PressAsync("Shift+Tab");

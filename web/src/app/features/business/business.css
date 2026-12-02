@@ -9,11 +9,17 @@
 :host::before {
   content: '';
   position: fixed;
+  inset-inline: 1rem;
+  top: calc(var(--site-header-height, 0px) + 1rem);
   z-index: -1;
-  inset: 0;
-  background: url('/images/logo.svg') no-repeat center top 2.5rem / min(94%, 96rem) auto;
+  height: clamp(0px, calc(100svh - var(--site-header-height, 0px) - 10rem), 39vw);
+  background: url('/images/logo.svg') no-repeat center / contain;
   opacity: 0.45;
   pointer-events: none;
+}
+
+.workspace {
+  margin-block-start: min(6.5rem, 13svh, 16vw);
 }
 
 .profile-card {
