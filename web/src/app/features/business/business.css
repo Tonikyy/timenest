@@ -12,7 +12,7 @@
   position: sticky;
   top: calc(var(--site-header-height, 0px) + 1rem);
   z-index: -1;
-  height: min(8rem, 24vw, 18svh);
+  height: clamp(0px, calc(100svh - var(--site-header-height, 0px) - 10rem), 39vw);
   margin: 1rem 1rem 0;
   background: url('/images/logo.svg') no-repeat center / contain;
   opacity: 0.45;
