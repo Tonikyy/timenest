@@ -12,8 +12,7 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: url('/images/logo.svg') no-repeat right max(3vw, 1rem) top 2.5rem /
-    clamp(18rem, 68vw, 68rem) auto;
+  background: url('/images/logo.svg') no-repeat center top 2.5rem / min(94%, 96rem) auto;
   opacity: 0.21;
   filter: blur(2px);
   pointer-events: none;
