@@ -9,6 +9,7 @@ import { BusinessApi, BusinessProfile } from './business-api';
   selector: 'app-business',
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './business.html',
+  styleUrl: './business.css',
 })
 export class BusinessPage {
   private readonly api = inject(BusinessApi);
