@@ -8,15 +8,18 @@
 
 :host::before {
   content: '';
-  display: block;
-  position: sticky;
+  position: fixed;
+  inset-inline: 1rem;
   top: calc(var(--site-header-height, 0px) + 1rem);
   z-index: -1;
   height: clamp(0px, calc(100svh - var(--site-header-height, 0px) - 10rem), 39vw);
-  margin: 1rem 1rem 0;
   background: url('/images/logo.svg') no-repeat center / contain;
   opacity: 0.45;
   pointer-events: none;
+}
+
+.workspace {
+  margin-block-start: min(6.5rem, 13svh, 16vw);
 }
 
 .profile-card {
