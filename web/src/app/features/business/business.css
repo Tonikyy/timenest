@@ -12,8 +12,7 @@
   z-index: -1;
   inset: 0;
   background: url('/images/logo.svg') no-repeat center top 2.5rem / min(94%, 96rem) auto;
-  opacity: 0.21;
-  filter: blur(0.35px);
+  opacity: 0.14;
   pointer-events: none;
 }
 
