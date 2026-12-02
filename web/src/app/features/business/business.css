@@ -1,6 +1,5 @@
 :host {
   display: flow-root;
-  position: relative;
   isolation: isolate;
   min-height: 100vh;
   min-height: 100svh;
@@ -9,12 +8,12 @@
 
 :host::before {
   content: '';
-  position: absolute;
+  position: fixed;
   z-index: -1;
   inset: 0;
   background: url('/images/logo.svg') no-repeat center top 2.5rem / min(94%, 96rem) auto;
   opacity: 0.21;
-  filter: blur(2px);
+  filter: blur(0.35px);
   pointer-events: none;
 }
 
