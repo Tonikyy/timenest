@@ -43,7 +43,6 @@ describe('Notification inbox', () => {
     expect(root.textContent).toContain('4.30');
     expect(root.textContent).toContain('1 lukematonta');
     expect(root.querySelector('a[href="' + item.link + '"]')).not.toBeNull();
-    expect(root.querySelector('img')?.getAttribute('src')).toBe('images/logo.svg');
   });
 
   it('marks read only after success and prevents duplicate clicks', async () => {

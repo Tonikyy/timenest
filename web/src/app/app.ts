@@ -1,11 +1,14 @@
 import { afterNextRender, Component, ElementRef, inject, Injector } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
+import { SiteHeader } from './shared/site-header';
+
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, SiteHeader],
   template: `
     <a class="skip-link" href="#page-content" (click)="skipToContent($event)">Siirry sisältöön</a>
+    <app-site-header />
     <router-outlet (activate)="pageActivated()" />
   `,
 })

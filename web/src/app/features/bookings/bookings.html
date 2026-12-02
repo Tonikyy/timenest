@@ -1,17 +1,4 @@
 <main class="workspace narrow">
-  <a routerLink="/" aria-label="TimeNest - etusivu"
-    ><img src="images/logo.svg" alt="TimeNest" width="166" height="70"
-  /></a>
-  <nav class="workspace-nav" aria-label="Varausten valikko">
-    @if (business) {
-      <a routerLink="/business">Yritysprofiili</a><a routerLink="/business/vacancies">Omat ajat</a>
-    } @else {
-      <a routerLink="/">Löydä aika</a>
-    }
-    <a [routerLink]="bookingPath">{{ business ? 'Asiakasvaraukset' : 'Omat varaukset' }}</a>
-    <a routerLink="/account">Oma tili</a>
-    <a routerLink="/notifications">Ilmoitukset</a>
-  </nav>
   <h1>
     {{
       business ? (id ? 'Asiakasvaraus' : 'Asiakasvaraukset') : id ? 'Oma hetkesi' : 'Omat varaukset'

@@ -1,0 +1,137 @@
+header {
+  position: relative;
+  z-index: 1;
+  background: var(--surface);
+  border-top: 3px solid var(--brand-ink);
+  border-bottom: 1px solid var(--border);
+}
+.top-row,
+.business-links {
+  width: min(80rem, calc(100% - 3rem));
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+}
+.top-row {
+  gap: clamp(2rem, 6vw, 6rem);
+  min-height: 5.25rem;
+}
+.brand {
+  display: flex;
+  flex: none;
+}
+.primary-nav,
+.business-links {
+  gap: 0.35rem;
+}
+.primary-nav {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+nav a,
+.menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.85rem;
+  min-height: 44px;
+  border-radius: 0.6rem;
+  text-decoration: none;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.primary-nav a:hover,
+.primary-nav a.current {
+  color: var(--brand-ink);
+  background: var(--brand-soft);
+}
+nav a.current {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+.inbox {
+  margin-left: auto;
+}
+.primary-nav .account {
+  border-radius: 2rem;
+  padding-inline: 1.15rem;
+  color: white;
+  background: var(--brand-ink);
+}
+.primary-nav .account:is(:hover, .current) {
+  color: white;
+  background: #5e2885;
+}
+.business-nav {
+  background: #341d46;
+  color: white;
+}
+.business-links {
+  padding-block: 0.3rem;
+}
+.business-links a {
+  font-size: 0.875rem;
+}
+.business-links a:hover,
+.business-links a.current {
+  background: #583769;
+}
+.business-links a:focus-visible {
+  outline-color: white;
+  outline-offset: -3px;
+}
+.menu-toggle {
+  display: none;
+  color: var(--brand-ink);
+  border: 1px solid #d8c4e6;
+  background: var(--surface);
+}
+@media (max-width: 58rem) {
+  .top-row,
+  .business-links {
+    width: calc(100% - 2rem);
+  }
+  .top-row {
+    min-height: 4.5rem;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0;
+    padding-block: 0.5rem;
+  }
+  .brand img {
+    width: 7rem;
+    height: auto;
+  }
+  .menu-toggle {
+    display: inline-flex;
+  }
+  .primary-nav,
+  .business-nav {
+    display: none;
+  }
+  .expanded .primary-nav {
+    display: grid;
+    flex: 0 0 100%;
+    padding-block: 0.6rem 0.25rem;
+  }
+  .expanded .business-nav {
+    display: block;
+  }
+  .primary-nav a,
+  .business-links a {
+    justify-content: flex-start;
+  }
+  .inbox {
+    margin-left: 0;
+  }
+  .primary-nav .account {
+    justify-self: start;
+  }
+  .business-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    padding-block: 0.65rem;
+  }
+}
