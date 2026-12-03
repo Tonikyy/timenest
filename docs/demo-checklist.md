@@ -2,6 +2,8 @@
 
 The core publish → discover → pay → confirm → cancel → refund journey is implemented. A successful Stripe sandbox payment was recorded on 2026-11-27; business cancellation, full sandbox refund and notifications were exercised on 2026-11-28. See [recorded verification](local-development.md). This is a working local demo, not a live-money pilot or public deployment.
 
+The [2026-11-28 merged-main QA run and Finnish demo recording](local-demo-qa.md) adds fresh automated checks, two paid sandbox journeys and genuine local-mailbox account verification/recovery. Its readiness decision is limited to a guided local demonstration.
+
 ## What is covered
 
 | Area | Evidence | Remaining limit |
